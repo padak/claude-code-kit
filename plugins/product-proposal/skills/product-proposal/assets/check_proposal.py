@@ -6,22 +6,25 @@ Two parts:
    bilingual draft is split into one draft per language (text between
    `<!-- lang:cs -->`, `<!-- lang:en -->` and `<!-- /lang -->`; headings
    `Czech · English` keep the matching half) and each is checked alone. The
-   draft is building once it has `<!-- cs:handoff -->` or `<!-- cs:log -->`,
-   or when `--variant building` is passed: Continue here, What it does today,
-   Acceptance and Log become required. The earlier-version rule applies when
-   the version this publish creates is above v1 (`--no-earlier-version`
-   overrides it).
+   reference layer has no language blocks, so its English text appears in
+   both drafts. The draft is building once it has `<!-- cs:handoff -->`, or
+   when `--variant building` is passed: Continue here, What it does today and
+   Acceptance become required.
 
-2. Freshness and links, checked locally:
+2. Local checks:
+   - Summary and Status now have at most 150 words each per language, not
+     counting tables, HTML, comments, headings or link targets;
    - the draft and page headers show the version this publish creates;
    - every PR mentioned ("PR 123", "PRs 123/124", "PR #123", or a number in a
      link text) has a real Markdown link to https://github.com/OWNER/REPO/pull/N;
    - every generated region present occurs exactly once, opened before it is
-     closed; a building draft needs gen:slices, gen:log and gen:data, and its
-     page gen:slices, gen:timeline and gen:log;
+     closed; draft and page need gen:slices; a building draft also needs
+     gen:log and gen:data (in the appendix), a building page gen:timeline and
+     gen:log;
    - the status card's next check (`data-next-check`) is an offset-aware
      ISO 8601 time in the future; a building page must have one;
-   - every decision card in the page has a row in the decision register.
+   - every decision card in the page has a row in the decision register (the
+     Decisions table whose first column is ID).
 
 Usage: python3 check_proposal.py DRAFT.md --page PAGE.html --version vN
                                  [--variant building] [--no-earlier-version] [--ref REF]
@@ -35,12 +38,15 @@ import tempfile
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 
-REF = "ef74c6ed49c241f490b6fb95ad65f84e@5"
+REF = "ef74c6ed49c241f490b6fb95ad65f84e@6"
 LANGS = ("cs", "en")
 LANG_RE = re.compile(r"^<!--\s*(?:lang:(cs|en)|/lang)\s*-->\s*$")
-BUILDING_MARKERS = ("<!-- cs:handoff -->", "<!-- cs:log -->")
-MD_REGIONS = ("slices", "log", "data")
-PAGE_REGIONS = ("slices", "timeline", "log")
+BUILDING_MARKER = "<!-- cs:handoff -->"
+ALWAYS_REGIONS = ("slices",)
+MD_BUILDING_REGIONS = ("log", "data")
+PAGE_BUILDING_REGIONS = ("timeline", "log")
+SHORT_SECTIONS = ("summary", "status")
+MAX_SHORT_WORDS = 150
 PR_LINK = re.compile(r"\[([^\]]*)\]\(<?https://github\.com/[\w.-]+/[\w.-]+/pull/(\d+)(?:[/?#][^)\s>]*)?>?(?:\s+\"[^\"]*\")?\)")
 AUTOLINK = re.compile(r"<https://github\.com/[\w.-]+/[\w.-]+/pull/(\d+)(?:[/?#][^>\s]*)?>")
 MD_LINK_TEXT = re.compile(r"\[([^\]]*)\]\([^)]*\)")
@@ -67,7 +73,7 @@ def split(markdown: str, lang: str) -> str:
 
 
 def is_building(md: str, variant: str | None) -> bool:
-    return variant == "building" or any(m in md for m in BUILDING_MARKERS)
+    return variant == "building" or BUILDING_MARKER in md
 
 
 def earlier_version(version: str) -> bool:
@@ -153,18 +159,51 @@ def register_rows(md: str) -> set[str] | None:
     if "<!-- cs:decisions -->" not in md:
         return None
     section = md.split("<!-- cs:decisions -->", 1)[1].split("<!-- cs:", 1)[0]
-    rows: set[str] = set()
-    table: list[str] = []
-    for line in section.splitlines():
+    tables: list[list[str]] = []
+    current: list[str] = []
+    for line in section.splitlines() + [""]:
         if line.strip().startswith("|"):
-            table.append(line)
-        elif table:
-            break
-    for line in table[2:]:
-        first = table_cells(line)[0] if table_cells(line) else ""
-        if re.fullmatch(r"[A-Z][A-Z0-9-]*", first):
-            rows.add(first)
+            current.append(line)
+        elif current:
+            tables.append(current)
+            current = []
+    rows: set[str] = set()
+    for table in tables:
+        if not table or table_cells(table[0])[0] != "ID":
+            continue
+        for line in table[2:]:
+            cells = table_cells(line)
+            first = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cells[0]) if cells else ""
+            if re.fullmatch(r"[A-Z][A-Z0-9-]*", first):
+                rows.add(first)
     return rows
+
+
+def section_text(md: str, section_id: str) -> str:
+    marker = f"<!-- cs:{section_id} -->"
+    if marker not in md:
+        return ""
+    return md.split(marker, 1)[1].split("<!-- cs:", 1)[0]
+
+
+def prose_words(text: str) -> int:
+    text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
+    kept = [ln for ln in text.splitlines() if not ln.strip().startswith(("|", "#"))]
+    text = "\n".join(kept)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    return sum(1 for w in text.split() if re.search(r"\w", w))
+
+
+def length_findings(md: str) -> list[str]:
+    found = []
+    for lang in LANGS:
+        part = split(md, lang)
+        for sid in SHORT_SECTIONS:
+            n = prose_words(section_text(part, sid))
+            if n > MAX_SHORT_WORDS:
+                found.append(f"{lang}: section {sid} has {n} words without tables; at most {MAX_SHORT_WORDS}")
+    return found
 
 
 def pr_findings(md: str) -> list[str]:
@@ -190,9 +229,12 @@ def local_findings(md: str, page: str, version: str, building: bool) -> list[str
     badges |= set(re.findall(r"<dd>\s*(v\d+)\s*</dd>", page))
     if badges != {version}:
         found.append(f"page header shows {sorted(badges) or 'no version'}, this publish creates {version}")
+    found += length_findings(md)
     found += pr_findings(md)
-    found += region_findings(md, MD_REGIONS, "draft", building)
-    found += region_findings(page, PAGE_REGIONS, "page", building)
+    found += region_findings(md, ALWAYS_REGIONS, "draft", True)
+    found += region_findings(md, MD_BUILDING_REGIONS, "draft", building)
+    found += region_findings(page, ALWAYS_REGIONS, "page", True)
+    found += region_findings(page, PAGE_BUILDING_REGIONS, "page", building)
     found += next_check_findings(page, building)
     cards, unnamed = decision_cards(page)
     if unnamed:
@@ -232,7 +274,7 @@ def main() -> int:
                 cmd += ["--variant", variant]
             print(f"== {lang} ==", flush=True)
             status |= subprocess.run(cmd).returncode
-    print("== freshness and links ==")
+    print("== length, freshness and links ==")
     findings = local_findings(source, page, args.version, building)
     for f in findings:
         print(f"- {f}")

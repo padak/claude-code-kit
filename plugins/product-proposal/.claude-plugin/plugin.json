@@ -1,7 +1,7 @@
 {
   "name": "product-proposal",
-  "version": "2.1.0",
-  "description": "Bilingual (CZ/EN) living PRD published as an Agnes Artifact, the single entry point of a feature through its life: status now, continue here, current behaviour, one slice table with a generated timeline and log, acceptance and feedback, a decision register with meeting-brief cards and forms, the full product design, agentic retro, GPT Astra second opinion, linked to a Linear feature.",
+  "version": "3.0.0",
+  "description": "Living PRD for one Agnes feature, published as an Agnes Artifact in two layers: a short bilingual (CZ/EN) top layer the owner reads in five minutes (summary, status, decisions with meeting-brief cards and forms, plan with a generated slice table) and an English reference layer for agents (problem, goals and measures, options, proposal with architecture impact, GPT Astra second opinion, terms and sources), linked to a feature Space, its Deník and Retro Pages, and a Linear feature.",
   "author": {
     "name": "Petr Simecek",
     "email": "petr@keboola.com"

@@ -5,7 +5,7 @@
   "title": "Product proposal",
   "description": "Argues, with evidence, why one product solution is the best, so the product owner can review, comment and decide before anything is built."
  },
- "purpose": "The single entry point for one Agnes feature through its whole life: argue and decide it before anything is built, then carry the plan, the progress, acceptance, feedback and lessons in the same document, so the owner, a teammate or an agent can pick it up at any point.",
+ "purpose": "The single entry point for one Agnes feature through its whole life: a short top layer the owner reads in five minutes (summary, status, decisions, plan) over an English reference layer that carries the evidence for agents and readers who want depth.",
  "when_to_use": "A new Agnes capability or a change to one: from the proposal the product owner reviews, through the build, to acceptance and later changes. One feature, one artifact, new versions only.",
  "when_not_to_use": "A bug fix, a data report (data-report) or a runbook.",
  "method": [
@@ -19,7 +19,7 @@
   },
   {
    "step": "Research",
-   "instruction": "Read how 3 to 5 competitors solve it, from their own docs. Link each source."
+   "instruction": "Read how 3 to 5 competitors solve it, from their own docs, and compare independent designers' proposals. Link each source."
   },
   {
    "step": "Compare",
@@ -28,6 +28,10 @@
   {
    "step": "Get a second opinion",
    "instruction": "Have GPT Astra review the draft; address or rebut every finding."
+  },
+  {
+   "step": "Write the top layer last",
+   "instruction": "Summary and Status now are written after the reference layer, at most 150 words each per language; they point to detail, never repeat it."
   },
   {
    "step": "Reconcile before every version",
@@ -39,32 +43,25 @@
  },
  "sections": [
   {
-   "id": "changes",
-   "title": "What changed",
-   "answers": "What differs from the previous version, and why?",
-   "presence": "when-earlier-version",
-   "guidance": "Only this version against the previous one, each change with its reason and the comment or event it answers. Older history lives in the version notes and the Log."
-  },
-  {
    "id": "summary",
    "title": "Summary",
    "answers": "What is the feature, for whom, and why?",
    "presence": "required",
-   "guidance": "3 to 6 bullets a newcomer understands: what users get, how it works, under which switch and where it is on. Link the decision register; never repeat it."
+   "guidance": "3 to 6 bullets a newcomer understands: what users get, how it works, under which switch. From version 2 the first bullet is 'New in vN: ...' (what changed against the previous version and why). Link the decisions; never repeat them. At most 150 words per language."
   },
   {
    "id": "status",
    "title": "Status now",
    "answers": "Where is it, what waits for whom, and how fresh is this?",
    "presence": "required",
-   "guidance": "Focus in one sentence. Four separate states: code merged, deployed (where), enabled (which switches, where), accepted (who, when), each with how it was verified. Three times: last work event, last reconciled with sources, next check (marked so the page flags it when overdue). Waiting for you (decisions, reviews, approvals) and waiting for others (what, who, since when). A links row: Linear, GitHub PRs, related artifacts, user docs. Before the build: stage Proposal and the decisions needed by when."
+   "guidance": "Focus in one line; waiting for you; waiting for others; next check (marked so the page flags it when overdue); a links row (Space, Deník and Retro Pages, Linear, PRs, satellites, user docs). Before the build one line 'Stage: proposal, nothing built'. Building: a table of four states (merged, deployed where, enabled which switches where, accepted by whom), each with how it was verified, and last work and last reconciled times. At most 150 words per language, tables excluded."
   },
   {
    "id": "handoff",
    "title": "Continue here",
    "answers": "What does the next person or agent need to carry on?",
    "presence": "required",
-   "guidance": "Active slice, branch and PR with its state as gh reports it, last verified result, next action, blockers, where the work lives (session, worktree), responsible person. Rewritten whenever work stops or is handed over.",
+   "guidance": "English only. Active slice, branch and PR with its state as gh reports it, last verified result, next action, blockers, where the work lives, responsible person. Rewritten whenever work stops or is handed over.",
    "variant": "building"
   },
   {
@@ -72,22 +69,15 @@
    "title": "What it does today",
    "answers": "What can a user do now, step by step, and what are the limits?",
    "presence": "required",
-   "guidance": "The current behaviour contract: numbered steps in the product's own words, then Limits (what does not work or was not tried live). Kept true; a change of scope, authority or guarantee goes through the decision register. Link the user docs page.",
+   "guidance": "Bilingual. Numbered steps in the product's own words, then Limits. Kept true; a change of scope or guarantee goes through the decisions. Link the user docs page.",
    "variant": "building"
-  },
-  {
-   "id": "plan",
-   "title": "Plan and progress",
-   "answers": "How is it built, in which order, and how far along is it?",
-   "presence": "required",
-   "guidance": "One slice table is the single source: permanent ID (W01...), alias, phase, what a user gets, state, PR link, opened, merged, note. The timeline is generated from it with a snapshot stamp, never drawn by hand. Phases with ambitious dates at AI-agent build speed (days), none waiting for decisions; the switch; dependencies; Waiting for others; Before production (including owed reviews); risks; given/when/then acceptance examples. A re-plan is a Log entry; the original plan stays as a collapsed record."
   },
   {
    "id": "acceptance",
    "title": "Acceptance and feedback",
    "answers": "Has the owner accepted it, what was verified, and what is still open?",
    "presence": "required",
-   "guidance": "Verdict (who, when, on which deployment, with which reservations) or 'none yet'. A link to the E2E acceptance plan artifact; detailed results live there. A table of what was verified where, with result, date and source. Feedback register: item, from, when, state, link. Known issues.",
+   "guidance": "Bilingual verdict (who, when, on which deployment, with which reservations) or 'none yet' and a link to the E2E plan. English tables: what was verified where (result, date, source), feedback register (item, from, when, state, link), known issues.",
    "variant": "building"
   },
   {
@@ -95,119 +85,78 @@
    "title": "Decisions",
    "answers": "What has been decided, what is open, and why?",
    "presence": "required",
-   "guidance": "One register of every decision, big and small (also simplifications and process rules): ID, question, decision, when, who, state (open, decided, deferred, amended by X, superseded by X), source. Open decision cards follow in full as meeting briefs: what it is about (today, what changes, why now); one example shown in every option; options table with Pros, Cons, Change later, Who does this (sourced); recommendation with its reason; a form. Decided cards are collapsed records. No decision lives only in chat or agent memory."
+   "guidance": "Open decision cards first, in full, bilingual, as meeting briefs: what it is about; one example shown in every option; options table with Pros, Cons, Change later, Who does this; recommendation with its reason; a form. Then the register (English): ID, question, decision, when, who, state (open, decided, deferred, amended by X, superseded by X), source; every decision, also small ones. Decided cards are collapsed records."
+  },
+  {
+   "id": "plan",
+   "title": "Plan",
+   "answers": "How is it built, in which order, and how far along is it?",
+   "presence": "required",
+   "guidance": "Bilingual phase table (phase, when, done when) and the switch. The slice table is generated from slices.json (permanent IDs, state, PR), never edited by hand. English only: dependencies, risks, before production, given/when/then acceptance examples. Phases at AI-agent build speed (days), none waiting for decisions."
   },
   {
    "id": "problem",
-   "title": "The problem",
-   "answers": "Who is hurt, how, and what does it cost today?",
-   "guidance": "Who, situation, cost in numbers, one real example with source (ticket, Slack thread, session)."
+   "title": "Problem and today",
+   "answers": "Who is hurt, how much does it cost, and how does it work today?",
+   "presence": "required",
+   "guidance": "Reference layer, English only. Who, situation, cost in numbers, one real example with its source; how it works today for users; a code map with file:line. Once building, label it the baseline with its commit and date."
   },
   {
    "id": "goals",
-   "title": "Goals and non-goals",
-   "answers": "What must change, and what is out of scope?",
-   "guidance": "Goals as user outcomes; non-goals explicit so silence promises nothing."
-  },
-  {
-   "id": "principles",
-   "title": "Principles",
-   "answers": "Which rules must the solution respect?",
-   "guidance": "3 to 6 rules, each with a short name and one plain line; refer to them by name, never by number."
-  },
-  {
-   "id": "metrics",
-   "title": "How we know it worked",
-   "answers": "Which numbers prove success, and what was measured?",
+   "title": "Goals and measures",
+   "answers": "What must change, what is out of scope, and how do we know it worked?",
    "presence": "required",
-   "guidance": "Outcome checks a user would notice: baseline (before the build), target, date, measured value with when and evidence (or 'not measured' / 'blocked'); guardrails that must not get worse."
+   "guidance": "Reference layer, English only. Goals as user outcomes; explicit non-goals; 3 to 6 named principles; a metrics table with baseline, target, date and measured value (or 'not measured'); guardrails."
   },
   {
-   "id": "current-state",
-   "title": "Current state in Agnes",
-   "answers": "How does it work today, for users and in code?",
+   "id": "options",
+   "title": "Options",
+   "answers": "How do others solve it, and why this option over the alternatives?",
    "presence": "required",
-   "guidance": "Before the build: the user flow today, a code map (repo paths), annotated screenshots of the real app. Once the build starts, title it 'Baseline before the build' with its commit and date and point to What it does today."
-  },
-  {
-   "id": "research",
-   "title": "Research and competition",
-   "answers": "How do others solve it, and where is Agnes?",
-   "guidance": "Competitors' approaches, a comparison table, Agnes now vs after each phase; every claim linked."
+   "guidance": "Reference layer, English only. Competitors' approaches with sources; what the independent designers proposed and what was adopted, rejected or deferred; an alternatives table with doing nothing, on the same criteria; why this one wins."
   },
   {
    "id": "proposal",
    "title": "Proposal",
-   "answers": "What will users do and see?",
-   "guidance": "User journey, behaviour, states, limits, errors; mockups labelled Concept."
-  },
-  {
-   "id": "alternatives",
-   "title": "Alternatives and why this one",
-   "answers": "Why is this option better than the others?",
-   "guidance": "Do nothing plus at least one real option, same criteria, argued verdict."
-  },
-  {
-   "id": "architecture",
-   "title": "Architecture impact",
-   "answers": "Which parts of Agnes change?",
-   "guidance": "C4 containers and components touched, a diagram, and a surfaces matrix (Tests, Docs, Frontend, API, CLI, MCP, external services) with yes/no and why."
-  },
-  {
-   "id": "retro",
-   "title": "Retro",
-   "answers": "What worked and what did not in how agents built it, and what do we change?",
-   "presence": "optional",
-   "guidance": "After each phase and after acceptance: what worked, what did not (stalls, repeated failures, review loops, usage limits, manual rescues), each backed by the Log or a named source; then a table of changes to skills, hooks, checks, rules or templates with state (proposed, in place) and link."
-  },
-  {
-   "id": "log",
-   "title": "Log",
-   "answers": "What happened when?",
+   "answers": "What will users do and see, and which parts of Agnes change?",
    "presence": "required",
-   "guidance": "Append-only, newest first, times with timezone: type (PR opened, merged, CI failure, incident, fix, finding, re-plan, decision, blocker, deploy), one line, link. A failure links to its fix; repeated identical failures are one entry with a count. Generated from GitHub and the version history where possible; raw output stays in CI. Missing history is marked 'not recorded', never reconstructed. Collapsed.",
-   "variant": "building"
+   "guidance": "Reference layer, English only. User journey, behaviour, states, limits, errors, security; mockups labelled Concept. Architecture impact: C4 containers and components touched and a surfaces matrix (Tests, Docs, Frontend, API, CLI, MCP, external services) with yes/no and why."
   },
   {
    "id": "second-opinion",
    "title": "Second opinion",
    "answers": "What did GPT Astra find, and what was done?",
    "presence": "required",
-   "guidance": "Each round with its date and what it reviewed; each finding with its resolution: changed (where) or rebutted (why). Per-slice reviews may stay in PRs; unresolved findings are listed here."
+   "guidance": "Reference layer, English only. Each round with its date and what it reviewed; each finding changed (where) or rebutted (why)."
   },
   {
-   "id": "glossary",
-   "title": "Glossary",
-   "answers": "What do the new or redefined terms mean?",
-   "guidance": "Every new or redefined term, matching GLOSSARY.md."
-  },
-  {
-   "id": "sources",
-   "title": "Sources",
-   "answers": "What backs the claims?",
-   "guidance": "Numbered list: title, link or repo path, date or commit; only what was actually read."
+   "id": "reference",
+   "title": "Terms and sources",
+   "answers": "What do new terms mean, and what backs the claims?",
+   "presence": "required",
+   "guidance": "Reference layer, English only. Glossary of every new or redefined term, matching GLOSSARY.md; numbered sources: title, link or repo path, date or commit; only what was actually read."
   },
   {
    "id": "appendix",
-   "title": "Appendix: technical detail",
+   "title": "Appendix",
    "answers": "What detail supports the text without changing it?",
    "presence": "optional",
-   "guidance": "Collapsible: data models, API shapes, raw research notes."
+   "guidance": "English only, collapsed: data models, API shapes, the generated log and data regions (gen:log, gen:data), a short retro summary with a link to the Retro Page. The full history lives in the Deník and Retro Pages."
   }
  ],
- "hierarchy": "Summary and Status now carry the document; open decisions and the next action must be findable without scrolling through history. Decided cards, the original plan and the log are collapsed records. Detail goes to the appendix; decisive caveats stay in the main text.",
+ "hierarchy": "Two layers. The top layer (Summary, Status now, the building sections, Decisions, Plan) is short and bilingual: the owner reads it in five minutes and finds open decisions and the next action without scrolling. The reference layer (Problem and today to Appendix) is English only, collapsed on the page, and holds the evidence. Decided cards and the log are collapsed records.",
  "voice": {
   "rules": [
-   "Bilingual Czech and English, Czech first, for the lead, summary, status, current behaviour, plan text, acceptance verdict, decision cards, retro and design sections. The slice table, the registers and the log are English only and shown in both language views.",
+   "Top layer bilingual, Czech first: lead, Summary, Status now, What it does today, the acceptance verdict, the phase table, open decision cards. Everything else is English only, without language blocks, and shows in both language views.",
+   "Top layer short: Summary and Status now at most 150 words each per language (tables excluded). Say it once; link the detail instead of repeating it.",
    "Plain words, short sentences. Numbers over adjectives.",
-   "Explain every number, unit and term on first use (what 180 s measures, what a turn is); no slogans or abstract policy wording.",
+   "Explain every number, unit and term on first use; no slogans or abstract policy wording.",
    "Every claim about Agnes cites a repo path or link; every claim about a competitor cites a source link.",
    "Mark each consequential claim verified, inferred or unverified.",
-   "No word limits: say what the reader needs, nothing more. No AI slop and no filler; data the document needs belongs in it.",
-   "Report a state literally as its owning tool reports it (OPEN, MERGED, AUTO-MERGE ENABLED) with the time it was read; never carry a state over from an earlier version without re-reading it.",
+   "No AI slop and no filler: every sentence changes what the reader knows or decides. No empty section.",
+   "Report a state literally as its owning tool reports it (OPEN, MERGED, AUTO-MERGE ENABLED) with the time it was read; never carry a state over without re-reading it.",
    "Label every mockup or generated image Concept.",
    "Every commitment names an owner (default: the requester) and a date.",
-   "No filler, no hype, no empty section. Every sentence changes what the reader knows or decides.",
    "Each visual has a takeaway caption and a text equivalent; never colour alone."
   ],
   "banned_phrases": [
@@ -237,20 +186,20 @@
  "visuals": "Annotated screenshots of today, a competitor comparison table, a C4 diagram of what changes, and a progress timeline generated from the slice table with a snapshot stamp.",
  "checklist": [
   "Lead: what the feature is, where it stands, what the owner must do next.",
-  "Status now shows four states, three times and a next check the page flags when overdue.",
-  "Every state in Status now and Continue here was re-read from its source for this version.",
+  "Summary and Status now are at most 150 words each per language, tables excluded; from v2 Summary starts with 'New in vN'.",
+  "The reference layer is English only and says nothing the top layer contradicts.",
+  "Status now has a next check the page flags when overdue; once building, four states each re-read from its source.",
+  "Open decision cards come first, follow the meeting-brief structure and have a form; every decision is a register row; decided cards are collapsed.",
   "One slice table; the timeline is generated from it in the same snapshot.",
-  "Every decision is a register row; decided cards are collapsed; nothing contradicts a later decision.",
   "The problem has one real example with a source.",
   "Each metric has a baseline, a target, a date and a measured value or 'not measured'.",
   "Every Agnes claim has a path or link; every competitor claim a source; every PR number is a link.",
   "At least two alternatives, including doing nothing.",
-  "Each open decision card follows the meeting-brief structure and has a form.",
   "The surfaces matrix covers Tests, Docs, Frontend, API, CLI, MCP and external services.",
-  "A rollout switch and given/when/then acceptance examples.",
-  "Related artifacts (polls, E2E plan) are linked both ways and their outcome is recorded here.",
+  "A rollout switch decision and given/when/then acceptance examples.",
+  "Satellite artifacts are linked both ways and their outcome is recorded here.",
   "Every Astra finding is addressed or rebutted.",
-  "Czech and English say the same thing."
+  "Czech and English top layers say the same thing."
  ],
  "variants": [
   {
@@ -260,8 +209,7 @@
    "adds": [
     "handoff",
     "howto",
-    "acceptance",
-    "log"
+    "acceptance"
    ]
   }
  ]
