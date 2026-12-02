@@ -1,13 +1,56 @@
-<!-- Sections added once the build starts (content system variant "building"). Insert each block at its place in the section order: handoff and howto after status, acceptance after plan, retro and log after architecture. -->
+<!-- Once the first PR is open (content system variant "building"): replace the template's status section with the building form below, insert handoff, howto and acceptance right after it, and keep gen:log and gen:data in the appendix. -->
+
+<!-- cs:status -->
+## Stav teď · Status now
+
+<!-- Max 150 words per language, tables excluded. Every state re-read from its source for this version. -->
+
+<!-- lang:cs -->
+
+**Zaměření:** dokončit W02 a spustit E2E scénář 2.
+
+| Stav | Kde | Ověřeno |
+|---|---|---|
+| Kód sloučen | W01 [PR 1234](https://github.com/keboola/agnes-the-ai-analyst/pull/1234) MERGED | GitHub, 2026-11-03 10:00 |
+| Nasazeno | dev | `/api/version`, 2026-11-03 10:00 |
+| Zapnuto | `saved_report_filters` na dev | export konfigurace, 2026-11-03 10:00 |
+| Převzato | – | – |
+
+**Čas:** poslední práce 2026-11-03 10:00 · ověřeno proti zdrojům 2026-11-03 10:00 · příští kontrola <span data-next-check="2026-11-04T09:00:00Z">4. 11. 10:00</span>
+
+**Čeká na tebe:** nic. **Čeká na jiné:** Devin na [PR 1239](https://github.com/keboola/agnes-the-ai-analyst/pull/1239).
+
+**Odkazy:** Prostor · Deník · Retro · [Linear TEAG-123](https://linear.app/keboola/issue/TEAG-123) · E2E plán
+
+<!-- lang:en -->
+
+**Focus:** finish W02 and run E2E scenario 2.
+
+| State | Where | Verified |
+|---|---|---|
+| Code merged | W01 [PR 1234](https://github.com/keboola/agnes-the-ai-analyst/pull/1234) MERGED | GitHub, 2026-11-03 10:00 |
+| Deployed | dev | `/api/version`, 2026-11-03 10:00 |
+| Enabled | `saved_report_filters` on dev | config export, 2026-11-03 10:00 |
+| Accepted | – | – |
+
+**Time:** last work 2026-11-03 10:00 · reconciled 2026-11-03 10:00 · next check <span data-next-check="2026-11-04T09:00:00Z">4 Nov 10:00</span>
+
+**Waiting for you:** nothing. **Waiting for others:** Devin on [PR 1239](https://github.com/keboola/agnes-the-ai-analyst/pull/1239).
+
+**Links:** Space · Deník · Retro · [Linear TEAG-123](https://linear.app/keboola/issue/TEAG-123) · E2E plan
+
+<!-- /lang -->
 
 <!-- cs:handoff -->
-## Pokračuj tady · Continue here
+## Continue here
+
+<!-- English only. Rewritten whenever work stops or is handed over. -->
 
 | | |
 |---|---|
-| Active slices | W01 saved filter sets, [PR 1234](https://github.com/keboola/agnes-the-ai-analyst/pull/1234): MERGED 2026-11-02, deployed to dev · W02 pinned default, [PR 1239](https://github.com/keboola/agnes-the-ai-analyst/pull/1239), branch `claude/pinned-default`: OPEN, REVIEW_REQUIRED, AUTO-MERGE ENABLED (read 2026-11-03 10:00) |
-| Last verified result | W01 save and reapply verified on dev (E2E scenario 1); CI green on the W02 head |
-| Next action | Land W02, then run E2E scenario 2 (the 21st set is refused) |
+| Active slices | W02 pinned default, [PR 1239](https://github.com/keboola/agnes-the-ai-analyst/pull/1239), branch `claude/pinned-default`: OPEN, REVIEW_REQUIRED, AUTO-MERGE ENABLED (read 2026-11-03 10:00) |
+| Last verified result | W01 save and reapply verified on dev (E2E scenario 1) |
+| Next action | Land W02, then run E2E scenario 2 |
 | Blockers | none |
 | Where the work lives | Session "Saved report filters" (worktree `saved-filters-1a2b3c`) |
 | Responsible | Jan Ukázka, built with Claude |
@@ -40,64 +83,21 @@
 
 <!-- lang:cs -->
 
-**Verdikt převzetí:** zatím žádný. E2E plán převzetí: [odkaz na artefakt](https://artifacts.agnes.keboola.dev/p/EXAMPLE) (content system End-to-end test plan).
+**Verdikt:** zatím žádný. E2E plán převzetí: [odkaz na artefakt](https://artifacts.agnes.keboola.dev/p/EXAMPLE).
 
 <!-- lang:en -->
 
-**Acceptance verdict:** none yet. E2E acceptance plan: [link to the artifact](https://artifacts.agnes.keboola.dev/p/EXAMPLE) (content system End-to-end test plan).
+**Verdict:** none yet. E2E acceptance plan: [link to the artifact](https://artifacts.agnes.keboola.dev/p/EXAMPLE).
 
 <!-- /lang -->
-
-### What was verified
 
 | Check | Result | When | Source |
 |---|---|---|---|
 | Save and reapply a set on dev | passed | 2026-11-03 | E2E plan, scenario 1 |
 | The 21st set is refused | not tried | – | – |
 
-### Feedback register
-
-| Item | From | When | State | Link |
+| Feedback | From | When | State | Link |
 |---|---|---|---|---|
 | The sets menu hides the default marker on a phone | Petr Šimeček | 2026-11-03 | fixed | [PR 1240](https://github.com/keboola/agnes-the-ai-analyst/pull/1240) |
 
-### Known issues
-
-- A set that refers to a removed column is skipped; the user sees a notice.
-
-<!-- cs:retro -->
-## Retro · Retro
-
-<!-- lang:cs -->
-
-**Co fungovalo:** W01 a W02 se stavěly souběžně a sloučily se za den (deník 2. 11.). **Co nefungovalo:** CI dvakrát padlo na stejném flaky testu (deník, 2×). **Co měníme:**
-
-<!-- lang:en -->
-
-**What worked:** W01 and W02 were built in parallel and merged within a day (log, 2 Nov). **What did not:** CI failed twice on the same flaky test (log, 2×). **What we change:**
-
-<!-- /lang -->
-
-| Change | State | Link |
-|---|---|---|
-| Quarantine the flaky test and file its fix | in place | [PR 1241](https://github.com/keboola/agnes-the-ai-analyst/pull/1241) |
-
-<!-- cs:log -->
-## Deník · Log
-
-Generated by `progress.py render` from GitHub, this artifact's version history and `events.json`; times Europe/Prague with the zone shown, newest first.
-
-<details class="pp-appendix"><summary>Log entries · Záznamy deníku</summary>
-
-<!-- gen:log -->
-- 03 Nov 10:00 · PR merged · #1234 W01 Save and reapply a personal filter set · https://github.com/keboola/agnes-the-ai-analyst/pull/1234
-<!-- /gen:log -->
-
-</details>
-
-<details class="pp-appendix"><summary>Data behind the plan and the log · Data plánu a deníku</summary>
-
-<!-- gen:data -->
-<!-- /gen:data -->
-
-</details>
+**Known issues:** a set that refers to a removed column is skipped; the user sees a notice.
