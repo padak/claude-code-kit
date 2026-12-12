@@ -14,11 +14,11 @@ to a file so the result survives a backgrounded or crashed run.
 
 | Provider | Deep / frontier | Balanced (default) | Fast & cheap |
 |----------|-----------------|--------------------|--------------|
-| Codex (OpenAI) | `gpt-6-astra` | `gpt-5.6-terra` | `gpt-5.6-luna` |
+| Codex (OpenAI) | `gpt-6.3-astra` | `gpt-5.6-terra` | `gpt-5.6-luna` |
 | Antigravity `agy` (Google) | `gemini-3.1-pro-high` | `gemini-3.8-flash` + `--effort medium` | `gemini-3.8-flash` + `--effort low` |
 | Claude Code (Anthropic) | `claude-fable-5-1` / `claude-opus-5` | `claude-sonnet-5` | `claude-haiku-4-5-20251001` |
 
-**Strategy / design consultations -> `gpt-6-astra` with `-c model_reasoning_effort="medium"`.**
+**Strategy / design consultations -> `gpt-6.3-astra` with `-c model_reasoning_effort="medium"`.**
 
 Effort scales: Codex `low` < `medium` < `high` < `xhigh` < `max` (+ `ultra`); agy
 `low` < `medium` < `high`; Claude `low` < `medium` < `high` < `xhigh` < `max`.
@@ -27,7 +27,7 @@ Cheapest run on every provider = fast-tier model + `low`.
 Also on Codex: `gpt-5.6-sol` (agentic workhorse; its default effort is `low`,
 so always pass the effort explicitly), `gpt-5.5` (previous frontier),
 `gpt-5.3-codex-spark` (ultra-fast), `gpt-daybreak-blue-latest`
-(defensive-cybersecurity frontier). Hidden slugs `gpt-reserve` and
+(defensive-cybersecurity frontier), `gpt-6.2-astra` / `gpt-6-astra` (previous Astra). Hidden slugs `gpt-reserve` and
 `codex-auto-review` exist but are not listed. Live registry:
 `python3 -c "import json; [print(m['slug'], m['visibility']) for m in json.load(open('$HOME/.codex/models_cache.json'))['models']]"`.
 
@@ -61,7 +61,7 @@ codex exec -m gpt-5.6-terra -c model_reasoning_effort="medium" -s read-only --ep
 cat "$OUT/answer.md"
 
 # Deep design review (Astra, high)
-codex exec -m gpt-6-astra -c model_reasoning_effort="medium" -s read-only --ephemeral \
+codex exec -m gpt-6.3-astra -c model_reasoning_effort="medium" -s read-only --ephemeral \
   --skip-git-repo-check -o "$OUT/answer.md" "Your question here" < /dev/null
 ```
 
@@ -72,9 +72,9 @@ Codex treats the cwd as its repo and will explore it. Pure consultation: run
 from the scratchpad (or pass `-C <dir>`). Code review: run from the project
 root. Three gotchas that end with no answer file: `--skip-git-repo-check` is
 mandatory outside a git repo; `< /dev/null` is mandatory without a TTY
-(background runs otherwise wait on stdin); `gpt-6-astra` refuses on an old CLI
-("requires a newer version of Codex") -- run `codex update` (or
-`brew upgrade codex`). Always check the exit code before reading the file.
+(background runs otherwise wait on stdin); `gpt-6.3-astra` needs Codex CLI >= 0.177 and refuses on an old one
+("requires a newer version of Codex" or "model_not_in_accessible_catalog") -- run `npm i -g @openai/codex@latest` (or
+`codex update`). Always check the exit code before reading the file.
 
 #### Diff review (Codex)
 
@@ -90,7 +90,7 @@ codex review -c model="gpt-5.6-terra" -c model_reasoning_effort="medium" \
   "Focus on concurrency bugs and missing error handling" < /dev/null > "$OUT/review.md"
 
 # same review with exec-style flags (-m, -o, --ephemeral, --skip-git-repo-check)
-codex exec review --uncommitted -m gpt-6-astra -c model_reasoning_effort="medium" --ephemeral \
+codex exec review --uncommitted -m gpt-6.3-astra -c model_reasoning_effort="medium" --ephemeral \
   -o "$OUT/review.md" < /dev/null
 ```
 
@@ -192,7 +192,7 @@ what you accept or reject and why, then asks the next question.
 
 | CLI | Round 1 | Round 2+ |
 |-----|---------|----------|
-| codex | `codex exec -m gpt-6-astra -c model_reasoning_effort="medium" -s read-only --skip-git-repo-check -o r1.md "$(cat brief1.md)" < /dev/null` (no `--ephemeral`) | `codex exec resume --last --skip-git-repo-check -o r2.md "$(cat brief2.md)" < /dev/null` |
+| codex | `codex exec -m gpt-6.3-astra -c model_reasoning_effort="medium" -s read-only --skip-git-repo-check -o r1.md "$(cat brief1.md)" < /dev/null` (no `--ephemeral`) | `codex exec resume --last --skip-git-repo-check -o r2.md "$(cat brief2.md)" < /dev/null` |
 | agy | `agy -p "$(cat brief1.md)" --model gemini-3.1-pro-high --output-format json > r1.json < /dev/null` (`conversation_id` inside) | `agy -c -p "$(cat brief2.md)" --output-format text > r2.md < /dev/null` (or `--conversation <id>` instead of `-c`) |
 | claude | `claude -p "$(cat brief1.md)" --model claude-opus-5 --tools "" --output-format json > r1.json < /dev/null` (`session_id` inside, no `--no-session-persistence`) | `claude -p --resume <session_id> --tools "" --output-format text "$(cat brief2.md)" > r2.md < /dev/null` |
 
@@ -247,7 +247,7 @@ review.
 
 ## Presenting Results
 
-1. Label which provider and model was used, e.g. "Second opinion (OpenAI/Codex - gpt-6-astra)"
+1. Label which provider and model was used, e.g. "Second opinion (OpenAI/Codex - gpt-6.3-astra)"
 2. Compare with your own analysis
 3. Highlight areas of agreement and disagreement
 4. Synthesize a recommendation based on the perspectives
