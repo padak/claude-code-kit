@@ -109,7 +109,7 @@
       "name": "second-opinion",
       "source": "./plugins/second-opinion",
       "description": "Get a second opinion from the OpenAI (Codex), Google (Antigravity CLI, agy) or Anthropic (Claude Code) CLIs. Single provider, multi-round consultation, diff review, or multi-model consensus for architecture decisions and security review.",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "keywords": [
         "code-review",
         "multi-model",
@@ -123,7 +123,7 @@
       "name": "ship-with-astra",
       "source": "./plugins/ship-with-astra",
       "description": "End-to-end delivery of a change with GPT Astra (Codex CLI) as the second pair of eyes: short design brief, Astra design consultation, sub-agent build, PR, Astra PR review, then auto-fix and auto-merge until the PR is merged.",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "keywords": [
         "workflow",
         "code-review",
