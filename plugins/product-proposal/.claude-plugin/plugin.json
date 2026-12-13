@@ -1,6 +1,6 @@
 {
   "name": "product-proposal",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Living PRD for one Agnes feature, published as an Agnes Artifact in two layers: a short bilingual (CZ/EN) top layer the owner reads in five minutes (summary, status, decisions with meeting-brief cards and forms, plan with a generated slice table) and an English reference layer for agents (problem, goals and measures, options, proposal with architecture impact, GPT Astra second opinion, terms and sources), linked to a feature Space, its Deník and Retro Pages, and a Linear feature.",
   "author": {
     "name": "Petr Simecek",
