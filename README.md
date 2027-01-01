@@ -72,18 +72,21 @@ Two hooks:
 
 ### Why this `CLAUDE.md`
 
-`CLAUDE.md` is loaded into every session, so it holds only what applies everywhere and stays under 50 lines. Language-specific rules live in `.claude/rules/` with a `paths:` front matter, so the Python rules load only when Claude touches a `.py` file and cost nothing otherwise.
+`CLAUDE.md` is loaded into every session, so it holds only what applies everywhere and what Claude cannot find out by itself: decisions, preferences and corrections that had to be repeated in more than one project. General advice that current models follow anyway was removed. Language-specific rules live in `.claude/rules/` with a `paths:` front matter, so the Python rules load only when Claude touches a `.py` file and cost nothing otherwise. Private or company-specific rules belong in your own `~/.claude/rules/*.md`, not in this repo.
 
 What the global file does:
 
-- **Sets the audience.** I am a product manager. Claude reports outcomes and user impact — what is now, what changes, what it means — not implementation detail, and shows code only when a decision needs it. Output is short because I read results, not process.
-- **KISS.** The simplest thing that solves the problem; no speculative architecture. If complexity looks necessary, Claude has to argue for it first.
-- **Splits thinking from doing.** The main session (Fable) plans, decides and reviews; execution goes to Sonnet/Opus sub-agents, in parallel when tasks are independent, never for work that is faster inline.
-- **No mocks, no stubs, no `TODO: implement later`.** If something is in the plan it gets built, or Claude asks. Left unstated, a blocked step quietly becomes a fake one that passes tests and fails in production.
-- **No hardcoded values, no silent defaults.** Application config lives in config files; a missing required variable fails loudly at startup instead of falling back to an invented value. A wrong default is much harder to debug than a crash.
-- **Research before implementing unfamiliar tech**, via Perplexity MCP, with explicit cost tiers so the cheap tool is the default and the expensive one is deliberate.
-- **Czech in conversation, English in files.** Separating the language you think in from the language the artifact ships in keeps the codebase readable to everyone else.
-- **Clean, safe commits** — no `Co-Authored-By`, no generated-with footers, no secrets in any tracked file.
+- **Sets the audience.** I am a product manager. Claude reports outcomes and user impact, and writes only what I have to read: a result, a decision, something to try, or a blocker.
+- **Draws the line between deciding and asking.** Reversible work and routine PR work go ahead without approval. Destructive steps, unplanned spending, messages to people and direct production changes do not.
+- **Keeps the scope.** The whole request, the smallest change that solves it, and no invented process.
+- **Builds in parallel across two vendors.** Independent parts run at the same time under a contract agreed up front. Claude and GPT Astra both build, and each reviews the other's work.
+- **Keeps tests off the laptop.** Parallel agents running test suites made the machine unusable, so tests run on a remote box or in CI.
+- **Owns a PR until it is merged.** Hostile self-review and one independent review before opening, every thread answered, no handing the merge back.
+- **Nothing fake.** No stubs or sample data where the real thing is expected, and a missing required setting fails at startup instead of falling back to an invented default.
+- **Czech in conversation, English in files.** The repository stays readable to everyone else.
+- **Clean, safe commits.** No AI attribution, including in squash messages, and no secrets in tracked files.
+
+A rule that must hold every time belongs in a hook, a deny rule or a setting. `CLAUDE.md` is guidance, not enforcement.
 
 `.claude/rules/python.md` adds the Python conventions: `uv` for environments and dependencies, `httpx`, `pathlib`, `pytest`, `python-dotenv`, specific exceptions.
 
