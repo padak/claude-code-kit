@@ -45,7 +45,7 @@ Each skill is its own plugin, so nothing arrives that you did not ask for. Brows
 
 ## Configuration
 
-Plugins cannot install user-level configuration, so `.claude/settings.json`, `CLAUDE.md` and `.claude/rules/` are copied by hand:
+Plugins cannot install user-level configuration, so `.claude/settings.json`, `.claude/hooks/`, `CLAUDE.md` and `.claude/rules/` are copied by hand:
 
 ```bash
 git clone https://github.com/padak/claude-code-kit.git
@@ -53,6 +53,7 @@ cd claude-code-kit
 cp .claude/settings.json ~/.claude/settings.json
 cp CLAUDE.md ~/.claude/CLAUDE.md
 mkdir -p ~/.claude/rules && cp .claude/rules/*.md ~/.claude/rules/
+mkdir -p ~/.claude/hooks && cp .claude/hooks/*.py ~/.claude/hooks/
 ```
 
 Read them before overwriting yours — they are opinionated.
@@ -65,8 +66,11 @@ Permissions are split by **how reversible an action is**, not by how dangerous i
 - **ask** — things that destroy work or are hard to undo: `rm`, `git push --force`, `git reset --hard`, `git clean`, package installs, `docker`, `kubectl`, and edits to lockfiles and `package.json`. Not blocked, just deliberate.
 - **deny** — reading or writing secrets: `.env` files, SSH keys, `.aws/credentials`, certificates, keystores, anything matching `*token*`, `*password*`, `*credentials*`. This is the rule set worth copying even if you take nothing else. It is not about trust; it removes an entire class of accident where a secret gets pulled into the transcript and from there into a commit, a bug report or a PR description.
 
-Two hooks:
+`attribution` is empty, so Claude Code adds no AI lines to commits and PR descriptions.
 
+Three hooks:
+
+- **PreToolUse** refuses to run test suites on macOS (`.claude/hooks/block-local-tests.py`). A written rule did not stop parallel agents from overloading the laptop. Commands sent over `ssh` pass through, and `LOCAL_TESTS_APPROVED=1` in front of a command overrides the block. It catches accidents, not tests hidden inside another script. Leave it out if you want to run tests locally.
 - **PostToolUse** runs `py_compile` on edited Python and `tsc --noEmit` on edited TypeScript. Catching a syntax error at the moment of the edit beats discovering it ten steps later, when the fix means unwinding everything in between.
 - **Notification** fires a macOS notification when Claude needs you — worth it once tasks run long enough that you switch windows.
 
